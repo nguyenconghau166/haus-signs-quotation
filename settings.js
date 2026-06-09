@@ -214,6 +214,10 @@ function initSettingsForm(prices) {
     document.getElementById('priceFlashingLedFull').value = prices.flashingLedFull;
     document.getElementById('priceFlashingLedBorder').value = prices.flashingLedBorder;
 
+    // Panaflex signage settings
+    document.getElementById('pricePanaflexBase').value = prices.panaflexBase || DEFAULT_PRICES.panaflexBase;
+    document.getElementById('pricePanaflexPerSqm').value = prices.panaflexPerSqm || DEFAULT_PRICES.panaflexPerSqm;
+
     // Surcharge settings (with fallbacks to defaults if not present in saved settings)
     document.getElementById('surchargeThreshold1').value = prices.surchargeThreshold1 || DEFAULT_PRICES.surchargeThreshold1;
     document.getElementById('surchargeAmount1').value = prices.surchargeAmount1 || DEFAULT_PRICES.surchargeAmount1;
@@ -245,6 +249,10 @@ function getPricesFromForm() {
         flashingBoxBase: parseFloat(document.getElementById('priceFlashingBoxBase').value) || DEFAULT_PRICES.flashingBoxBase,
         flashingLedFull: parseFloat(document.getElementById('priceFlashingLedFull').value) || DEFAULT_PRICES.flashingLedFull,
         flashingLedBorder: parseFloat(document.getElementById('priceFlashingLedBorder').value) || DEFAULT_PRICES.flashingLedBorder,
+
+        // Panaflex signage settings
+        panaflexBase: parseFloat(document.getElementById('pricePanaflexBase').value) || DEFAULT_PRICES.panaflexBase,
+        panaflexPerSqm: parseFloat(document.getElementById('pricePanaflexPerSqm').value) || DEFAULT_PRICES.panaflexPerSqm,
 
         // Surcharge settings
         surchargeThreshold1: parseFloat(document.getElementById('surchargeThreshold1').value) || DEFAULT_PRICES.surchargeThreshold1,

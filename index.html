@@ -52,6 +52,10 @@
         <span class="tab-icon">💡</span>
         Flashing Mode
       </button>
+      <button class="tab-btn" data-tab="panaflex">
+        <span class="tab-icon">🪧</span>
+        Panaflex Signage
+      </button>
       <!-- Quotation tab removed - always visible on right panel -->
       <button class="tab-btn" data-tab="settings" id="settingsTabBtn" style="display: none;">
         <span class="tab-icon">⚙️</span>
@@ -376,6 +380,64 @@
               <span class="icon">➕</span> Add to Quotation
             </button>
             <button id="clearFlashingBtn" class="btn btn-ghost">
+              <span class="icon">🗑️</span> Clear All
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Panaflex Signage -->
+      <section class="tab-content" id="panaflex-tab">
+        <div class="card">
+          <h2 class="card-title">🪧 Panaflex Signage</h2>
+          <p class="card-subtitle">Enter dimensions (length × width). Price = base + area × per m²</p>
+
+          <div class="form-grid logo-panel-grid">
+            <div class="form-group full-width">
+              <label for="panaflexName">Note</label>
+              <input type="text" id="panaflexName" placeholder="E.g: Storefront panaflex">
+            </div>
+            <div class="form-group">
+              <label for="panaflexLengthInches">Length (inches)</label>
+              <input type="number" id="panaflexLengthInches" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="panaflexLength">Length (cm)</label>
+              <input type="number" id="panaflexLength" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="panaflexWidthInches">Width (inches)</label>
+              <input type="number" id="panaflexWidthInches" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="panaflexWidth">Width (cm)</label>
+              <input type="number" id="panaflexWidth" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="panaflexQty">Quantity</label>
+              <input type="number" id="panaflexQty" value="1" min="1">
+            </div>
+            <div class="form-group result-display">
+              <label>Unit Price</label>
+              <div class="result-value" id="panaflexUnitPrice">0 ₱</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card summary-card">
+          <h2 class="card-title">📊 Panaflex Summary</h2>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; font-weight: 700; font-size: 1.2rem; border-top: 2px solid var(--primary);">
+              <span>TOTAL</span>
+              <span id="panaflexTotalPrice">0 ₱</span>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button id="addPanaflexToQuotationBtn" class="btn btn-primary">
+              <span class="icon">➕</span> Add to Quotation
+            </button>
+            <button id="clearPanaflexBtn" class="btn btn-ghost">
               <span class="icon">🗑️</span> Clear All
             </button>
           </div>
@@ -769,6 +831,27 @@
                 <label for="priceFlashingLedBorder">Acrylic letter (no raised)</label>
                 <div class="input-with-unit">
                   <input type="number" id="priceFlashingLedBorder" value="12967" min="0">
+                  <span class="unit">₱/m²</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3 class="settings-group-title">Panaflex Signage</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Total = base + area (m²) × price/m².
+              </p>
+              <div class="form-group">
+                <label for="pricePanaflexBase">Panaflex base price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pricePanaflexBase" value="1800" min="0">
+                  <span class="unit">₱</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="pricePanaflexPerSqm">Panaflex per m²</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pricePanaflexPerSqm" value="15000" min="0">
                   <span class="unit">₱/m²</span>
                 </div>
               </div>

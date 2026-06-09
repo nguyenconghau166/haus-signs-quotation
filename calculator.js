@@ -217,6 +217,22 @@ function calculateFlashingBoxArea(hCm, lCm, dCm) {
 }
 
 /**
+ * Calculate Panaflex signage price
+ * Formula: base + (L × W / 10000) × pricePerSqm
+ * @param {number} lengthCm - Length in cm
+ * @param {number} widthCm - Width in cm
+ * @param {object} prices - Current prices
+ * @returns {object} { area, base, pricePerSqm, price }
+ */
+function calculatePanaflexPrice(lengthCm, widthCm, prices) {
+    const area = calculateRectangleArea(lengthCm, widthCm);
+    const base = prices.panaflexBase || DEFAULT_PRICES.panaflexBase;
+    const pricePerSqm = prices.panaflexPerSqm || DEFAULT_PRICES.panaflexPerSqm;
+    const price = area > 0 ? base + area * pricePerSqm : 0;
+    return { area, base, pricePerSqm, price };
+}
+
+/**
  * Format number with thousand separators
  * @param {number} num - Number to format
  * @returns {string} Formatted number

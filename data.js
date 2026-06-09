@@ -17,6 +17,8 @@ const DEFAULT_PRICES = {
   flashingBoxBase: 2500,     // Flashing box base price
   flashingLedBorder: 12967,  // Acrylic letter (no raised) per sqm
   flashingLedFull: 15560,    // LED Point Letter per sqm
+  panaflexBase: 1800,        // Panaflex signage base price
+  panaflexPerSqm: 15000,     // Panaflex signage per m²
   noLedMultiplier: 0.8,     // No LED option multiplier
   difficultMultiplier: 1.2, // Difficult lettering multiplier
   acrylicComplexMultiplier: 1.2, // Complex acrylic logo multiplier
