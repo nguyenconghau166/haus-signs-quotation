@@ -27,6 +27,7 @@ const state = {
         widthInches: 0
     },
     panel: { name: '', hasSticker: false, length: 0, width: 0, lengthInches: 0, widthInches: 0 },
+    panaflex: { name: '', length: 0, width: 0, lengthInches: 0, widthInches: 0, quantity: 1 },
     lightbox: { style: null, size: null, quantity: 1, customDimensions: null },
     anchor: {
         productType: 'letter',
@@ -95,6 +96,7 @@ async function init() {
     setupImageListeners();
     setupExportListeners();
     setupFlashingListeners(); // Flashing Mode Haus Sign
+    setupPanaflexListeners(); // Panaflex Signage
     setupSecretSettingsAccess(); // Hidden settings access
 
     // Initial render
@@ -1810,6 +1812,9 @@ function updateAllCalculations() {
     // Update flashing mode (so suggested-size prices refresh when settings change)
     updateFlashingCalculation();
 
+    // Update panaflex signage
+    updatePanaflexCalculation();
+
     // Update summary
     updateSignageSummary();
 }
@@ -1942,6 +1947,101 @@ function clearFlashing() {
     document.getElementById('flashingDInches').value = '';
     document.getElementById('flashingLedOption').value = 'border';
     updateFlashingCalculation();
+}
+
+// ==================== Panaflex Signage ====================
+
+function setupPanaflexListeners() {
+    document.getElementById('panaflexName').addEventListener('input', (e) => {
+        state.panaflex.name = e.target.value;
+    });
+
+    // inches -> cm
+    document.getElementById('panaflexLengthInches').addEventListener('input', (e) => {
+        const inches = parseFloat(e.target.value) || 0;
+        state.panaflex.lengthInches = inches;
+        state.panaflex.length = Math.round(inches * INCH_TO_CM * 10) / 10;
+        document.getElementById('panaflexLength').value = state.panaflex.length || '';
+        updatePanaflexCalculation();
+    });
+    document.getElementById('panaflexWidthInches').addEventListener('input', (e) => {
+        const inches = parseFloat(e.target.value) || 0;
+        state.panaflex.widthInches = inches;
+        state.panaflex.width = Math.round(inches * INCH_TO_CM * 10) / 10;
+        document.getElementById('panaflexWidth').value = state.panaflex.width || '';
+        updatePanaflexCalculation();
+    });
+
+    // cm -> inches
+    document.getElementById('panaflexLength').addEventListener('input', (e) => {
+        const cm = parseFloat(e.target.value) || 0;
+        state.panaflex.length = cm;
+        state.panaflex.lengthInches = Math.round(cm / INCH_TO_CM * 10) / 10;
+        document.getElementById('panaflexLengthInches').value = state.panaflex.lengthInches || '';
+        updatePanaflexCalculation();
+    });
+    document.getElementById('panaflexWidth').addEventListener('input', (e) => {
+        const cm = parseFloat(e.target.value) || 0;
+        state.panaflex.width = cm;
+        state.panaflex.widthInches = Math.round(cm / INCH_TO_CM * 10) / 10;
+        document.getElementById('panaflexWidthInches').value = state.panaflex.widthInches || '';
+        updatePanaflexCalculation();
+    });
+
+    document.getElementById('panaflexQty').addEventListener('input', (e) => {
+        state.panaflex.quantity = Math.max(1, parseInt(e.target.value, 10) || 1);
+        updatePanaflexCalculation();
+    });
+
+    document.getElementById('addPanaflexToQuotationBtn').addEventListener('click', addPanaflexToQuotation);
+    document.getElementById('clearPanaflexBtn').addEventListener('click', clearPanaflex);
+}
+
+function getPanaflexState() {
+    const length = parseFloat(document.getElementById('panaflexLength').value) || 0;
+    const width = parseFloat(document.getElementById('panaflexWidth').value) || 0;
+    const quantity = Math.max(1, parseInt(document.getElementById('panaflexQty').value, 10) || 1);
+    const { area, price: unitPrice } = calculatePanaflexPrice(length, width, state.prices);
+    const totalPrice = unitPrice * quantity;
+    return { length, width, quantity, area, unitPrice, totalPrice };
+}
+
+function updatePanaflexCalculation() {
+    const { unitPrice, totalPrice } = getPanaflexState();
+    const unitEl = document.getElementById('panaflexUnitPrice');
+    const totalEl = document.getElementById('panaflexTotalPrice');
+    if (unitEl) unitEl.textContent = `${formatNumber(unitPrice)} ₱`;
+    if (totalEl) totalEl.textContent = `${formatNumber(totalPrice)} ₱`;
+}
+
+function addPanaflexToQuotation() {
+    const { length, width, quantity, unitPrice } = getPanaflexState();
+
+    if (unitPrice <= 0) {
+        showNotification('Please enter dimensions first!', 'error');
+        return;
+    }
+
+    const note = state.panaflex.name ? ` (${state.panaflex.name})` : '';
+    const description = `Panaflex signage - ${length}×${width}cm${note}`;
+    state.quotationItems.push({ description, price: unitPrice, quantity });
+    renderQuotationItems();
+
+    const qPanel = document.querySelector('.quotation-panel');
+    if (qPanel) qPanel.scrollTop = 0;
+
+    showNotification('Panaflex signage added to quotation!', 'success');
+}
+
+function clearPanaflex() {
+    state.panaflex = { name: '', length: 0, width: 0, lengthInches: 0, widthInches: 0, quantity: 1 };
+    document.getElementById('panaflexName').value = '';
+    document.getElementById('panaflexLength').value = '';
+    document.getElementById('panaflexLengthInches').value = '';
+    document.getElementById('panaflexWidth').value = '';
+    document.getElementById('panaflexWidthInches').value = '';
+    document.getElementById('panaflexQty').value = 1;
+    updatePanaflexCalculation();
 }
 
 
