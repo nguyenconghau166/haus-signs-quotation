@@ -28,6 +28,13 @@ const state = {
     },
     panel: { name: '', hasSticker: false, length: 0, width: 0, lengthInches: 0, widthInches: 0 },
     lightbox: { style: null, size: null, quantity: 1, customDimensions: null },
+    standee: {
+        product: 'standard',
+        size: '2x5',
+        tabletopQuantity: 10,
+        customDimensions: null,
+        doubleFace: false
+    },
     anchor: {
         productType: 'letter',
         letter: { name: '', height: 0, heightInches: 0, charCount: 0 },
@@ -91,6 +98,7 @@ async function init() {
     setupTabListeners();
     setupSignageListeners();
     setupLightboxListeners();
+    setupStandeeListeners();
     setupQuotationListeners();
     setupImageListeners();
     setupExportListeners();
@@ -1167,6 +1175,214 @@ function addLightboxToQuotation() {
     showNotification('Lightbox added to quotation!', 'success');
 }
 
+// ==================== Standee Die Cut Tab ====================
+function setupStandeeListeners() {
+    document.querySelectorAll('.standee-product-card').forEach(card => {
+        card.addEventListener('click', () => selectStandeeProduct(card.dataset.product));
+    });
+
+    document.getElementById('standeeCustomWidthInches').addEventListener('input', (event) => {
+        const inches = parseFloat(event.target.value) || 0;
+        document.getElementById('standeeCustomWidth').value = inches
+            ? Math.round(inches * INCH_TO_CM * 10) / 10
+            : '';
+        updateStandeeCalculation();
+    });
+    document.getElementById('standeeCustomWidth').addEventListener('input', (event) => {
+        const cm = parseFloat(event.target.value) || 0;
+        document.getElementById('standeeCustomWidthInches').value = cm
+            ? Math.round(cm / INCH_TO_CM * 10) / 10
+            : '';
+        updateStandeeCalculation();
+    });
+    document.getElementById('standeeCustomHeightInches').addEventListener('input', (event) => {
+        const inches = parseFloat(event.target.value) || 0;
+        document.getElementById('standeeCustomHeight').value = inches
+            ? Math.round(inches * INCH_TO_CM * 10) / 10
+            : '';
+        updateStandeeCalculation();
+    });
+    document.getElementById('standeeCustomHeight').addEventListener('input', (event) => {
+        const cm = parseFloat(event.target.value) || 0;
+        document.getElementById('standeeCustomHeightInches').value = cm
+            ? Math.round(cm / INCH_TO_CM * 10) / 10
+            : '';
+        updateStandeeCalculation();
+    });
+    document.getElementById('standeeTabletopQty').addEventListener('input', updateStandeeCalculation);
+    document.getElementById('standeeDoubleFace').addEventListener('change', updateStandeeCalculation);
+    document.getElementById('addStandeeToQuotationBtn').addEventListener('click', addStandeeToQuotation);
+
+    renderStandeeSizeButtons();
+    updateStandeeProductControls();
+    renderStandeePolicyLabels();
+    updateStandeeCalculation();
+}
+
+function getStandeePriceSetting(key) {
+    const value = state.prices?.[key];
+    return typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_PRICES[key];
+}
+
+function renderStandeePolicyLabels() {
+    const doubleFaceLabel = document.getElementById('standeeDoubleFaceLabel');
+
+    if (doubleFaceLabel) {
+        doubleFaceLabel.textContent = `Double face (×${getStandeePriceSetting('standeeDoubleFaceMultiplier')})`;
+    }
+}
+
+function selectStandeeProduct(productType) {
+    if (!STANDEE_PRODUCTS[productType]) return;
+
+    state.standee.product = productType;
+    const availableSizes = getActiveStandeeSizes();
+    if (state.standee.size !== 'custom' && !availableSizes[state.standee.size]) {
+        state.standee.size = Object.keys(availableSizes)[0];
+    }
+    if (productType === 'tabletop') {
+        state.standee.doubleFace = false;
+        document.getElementById('standeeDoubleFace').checked = false;
+    }
+    document.querySelectorAll('.standee-product-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.product === productType);
+    });
+    document.getElementById('standeeSelectedProductName').textContent = STANDEE_PRODUCTS[productType].name;
+    renderStandeeSizeButtons();
+    updateStandeeProductControls();
+    updateStandeeCalculation();
+}
+
+function getActiveStandeeSizes() {
+    return state.standee.product === 'tabletop' ? TABLETOP_STANDEE_SIZES : STANDEE_SIZES;
+}
+
+function updateStandeeProductControls() {
+    const isTabletop = state.standee.product === 'tabletop';
+    document.getElementById('standeeTabletopQuantityGroup').style.display = isTabletop ? 'flex' : 'none';
+    document.getElementById('standeeDoubleFaceGroup').style.display = isTabletop ? 'none' : 'flex';
+}
+
+function renderStandeeSizeButtons() {
+    const container = document.getElementById('standeeSizeButtons');
+    container.innerHTML = Object.entries(getActiveStandeeSizes()).map(([sizeId, size]) => `
+      <button type="button" class="size-btn ${state.standee.size === sizeId ? 'selected' : ''}" data-size="${sizeId}">
+        <span class="size-label">${size.label}</span>
+        <span class="size-dimensions">${size.dimensions}</span>
+      </button>
+    `).join('') + `
+      <button type="button" class="size-btn ${state.standee.size === 'custom' ? 'selected' : ''}" data-size="custom">
+        <span class="size-label">Custom</span>
+        <span class="size-dimensions">Custom size</span>
+      </button>
+    `;
+
+    container.querySelectorAll('.size-btn').forEach(button => {
+        button.addEventListener('click', () => selectStandeeSize(button.dataset.size));
+    });
+}
+
+function selectStandeeSize(sizeId) {
+    if (sizeId !== 'custom' && !getActiveStandeeSizes()[sizeId]) return;
+
+    state.standee.size = sizeId;
+    document.querySelectorAll('#standeeSizeButtons .size-btn').forEach(button => {
+        button.classList.toggle('selected', button.dataset.size === sizeId);
+    });
+
+    const customInputs = document.getElementById('standeeCustomSizeInputs');
+    customInputs.style.display = sizeId === 'custom' ? 'block' : 'none';
+    updateStandeeCalculation();
+}
+
+function getStandeeDimensions() {
+    if (state.standee.size === 'custom') {
+        const width = parseFloat(document.getElementById('standeeCustomWidth').value) || 0;
+        const height = parseFloat(document.getElementById('standeeCustomHeight').value) || 0;
+        state.standee.customDimensions = { width, height };
+        return state.standee.customDimensions;
+    }
+
+    state.standee.customDimensions = null;
+    const preset = getActiveStandeeSizes()[state.standee.size];
+    return preset ? { width: preset.width, height: preset.height } : { width: 0, height: 0 };
+}
+
+function updateStandeeCalculation() {
+    renderStandeePolicyLabels();
+
+    const isTabletop = state.standee.product === 'tabletop';
+    const tabletopQuantity = Math.floor(parseFloat(document.getElementById('standeeTabletopQty').value) || 0);
+    const doubleFace = !isTabletop && document.getElementById('standeeDoubleFace').checked;
+    const { width, height } = getStandeeDimensions();
+
+    state.standee.tabletopQuantity = tabletopQuantity;
+    state.standee.doubleFace = doubleFace;
+
+    const result = calculateStandeePrice(
+        state.standee.product,
+        width,
+        height,
+        doubleFace,
+        state.prices
+    );
+
+    const resultElement = document.getElementById('standeeResult');
+    if (isTabletop && tabletopQuantity < 10) {
+        resultElement.textContent = 'Minimum 10 pcs';
+        resultElement.style.color = 'var(--danger)';
+        return;
+    }
+
+    resultElement.style.color = '';
+    const totalPrice = result.totalPrice * (isTabletop ? tabletopQuantity : 1);
+    resultElement.textContent = `${formatNumber(totalPrice)} ₱`;
+}
+
+function addStandeeToQuotation() {
+    const { width, height } = getStandeeDimensions();
+    if (width <= 0 || height <= 0) {
+        showNotification('Please select a size or enter valid custom dimensions!', 'error');
+        return;
+    }
+
+    const isTabletop = state.standee.product === 'tabletop';
+    const quantity = isTabletop ? state.standee.tabletopQuantity : 1;
+    if (isTabletop && quantity < 10) {
+        showNotification('Tabletop standee requires a minimum order of 10 pieces!', 'error');
+        return;
+    }
+
+    const result = calculateStandeePrice(
+        state.standee.product,
+        width,
+        height,
+        state.standee.doubleFace,
+        state.prices
+    );
+    const product = STANDEE_PRODUCTS[state.standee.product];
+    const details = [
+        `${width}×${height}cm`,
+        state.standee.product === 'led' ? 'Korean waterproof LED strip' : '',
+        !isTabletop && state.standee.doubleFace ? 'Double face' : '',
+        isTabletop ? 'Minimum order 10 pcs' : ''
+    ].filter(Boolean).join(' · ');
+
+    state.quotationItems.push({
+        description: `${product.name} - ${details}`,
+        price: result.unitPrice,
+        quantity,
+        minQuantity: isTabletop ? 10 : 1,
+        unit: 'pc'
+    });
+    renderQuotationItems();
+
+    const qPanel = document.querySelector('.quotation-panel');
+    if (qPanel) qPanel.scrollTop = 0;
+
+    showNotification('Standee die cut added to quotation!', 'success');
+}
+
 // ==================== Quotation Tab ====================
 function setupQuotationListeners() {
     document.getElementById('addItemBtn').addEventListener('click', addManualItem);
@@ -1236,7 +1452,7 @@ function renderQuotationItems() {
         tbody.innerHTML = `
       <tr class="ef-item-row">
         <td colspan="10" style="text-align: center; color: #999; padding: 12px; font-size: 10px;">
-          No products yet. Add from Signage or Lightbox tab.
+          No products yet. Add from Signage, Lightbox, or Standee die cut tab.
         </td>
       </tr>
     `;
@@ -1246,13 +1462,14 @@ function renderQuotationItems() {
 
     tbody.innerHTML = state.quotationItems.map((item, index) => {
         const qty = item.quantity || 1;
+        const minQuantity = item.minQuantity || 1;
         const price = item.price || 0;
         const amount = qty * price;
         return `
     <tr class="ef-item-row">
       <td class="ef-col-no">${index + 1}</td>
       <td class="ef-col-qty">
-        <input type="number" placeholder="1" min="1" step="1"
+        <input type="number" placeholder="${minQuantity}" min="${minQuantity}" step="1"
                value="${qty}"
                data-index="${index}" data-field="quantity">
       </td>
@@ -1806,6 +2023,9 @@ function updateAllCalculations() {
 
     // Update lightbox
     updateLightboxCalculation();
+
+    // Update standee die cut
+    updateStandeeCalculation();
 
     // Update flashing mode (so suggested-size prices refresh when settings change)
     updateFlashingCalculation();

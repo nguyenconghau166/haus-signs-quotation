@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
@@ -48,9 +48,9 @@
         <span class="tab-icon">💡</span>
         Lightbox
       </button>
-      <button class="tab-btn" data-tab="flashing">
-        <span class="tab-icon">💡</span>
-        Flashing Mode
+      <button class="tab-btn" data-tab="standee">
+        <span class="tab-icon">🪧</span>
+        Standee die cut
       </button>
       <!-- Quotation tab removed - always visible on right panel -->
       <button class="tab-btn" data-tab="settings" id="settingsTabBtn" style="display: none;">
@@ -300,6 +300,97 @@
 
           <div class="summary-actions">
             <button id="addLightboxToQuotationBtn" class="btn btn-primary">
+              <span class="icon">➕</span> Add to Quotation
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Standee Die Cut -->
+      <section class="tab-content" id="standee-tab">
+        <div class="standee-policy-note">
+          <strong>Price depends on the selected size.</strong>
+          <span>LED models use Korean waterproof LED strip.</span>
+          <span>Tabletop standee: minimum order of 10 pieces.</span>
+          <span>For bulk orders, please contact the manager directly.</span>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">🪧 Select Standee Type</h2>
+          <div class="standee-product-options" id="standeeProductOptions">
+            <button type="button" class="standee-product-card selected" data-product="standard">
+              <span class="standee-product-image">
+                <img src="public/standee-standard-example.jpg" alt="Example of a standard die-cut standee" loading="lazy" decoding="async">
+              </span>
+              <span class="standee-product-name">Standee die cut standard</span>
+            </button>
+            <button type="button" class="standee-product-card" data-product="led">
+              <span class="standee-product-image">
+                <img src="public/standee-led-example.jpg" alt="Example of a die-cut standee with LED light" loading="lazy" decoding="async">
+              </span>
+              <span class="standee-product-name">Standee die cut with LED light</span>
+              <span class="standee-product-spec">Korean waterproof LED strip</span>
+            </button>
+            <button type="button" class="standee-product-card" data-product="tabletop">
+              <span class="standee-product-image">
+                <img src="public/tabletop-standee-example.jpg" alt="Example of a tabletop standee" loading="lazy" decoding="async">
+              </span>
+              <span class="standee-product-name">Tabletop standee</span>
+              <span class="standee-product-spec">Minimum order: 10 pcs</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" id="standeeSelectedProductName">Standee die cut standard</h2>
+
+          <div class="size-options">
+            <h3 class="section-label">Select Size</h3>
+            <div class="size-buttons" id="standeeSizeButtons"></div>
+          </div>
+
+          <div class="custom-size" id="standeeCustomSizeInputs" style="display: none;">
+            <h3 class="section-label">Custom Size</h3>
+            <div class="form-grid standee-custom-grid">
+              <div class="form-group">
+                <label for="standeeCustomWidthInches">Width (inches)</label>
+                <input type="number" id="standeeCustomWidthInches" placeholder="24" min="0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="standeeCustomWidth">Width (cm)</label>
+                <input type="number" id="standeeCustomWidth" placeholder="60" min="0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="standeeCustomHeightInches">Height (inches)</label>
+                <input type="number" id="standeeCustomHeightInches" placeholder="59.1" min="0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="standeeCustomHeight">Height (cm)</label>
+                <input type="number" id="standeeCustomHeight" placeholder="150" min="0" step="0.1">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid standee-options-grid">
+            <div class="form-group" id="standeeTabletopQuantityGroup" style="display: none;">
+              <label for="standeeTabletopQty">Quantity (minimum 10)</label>
+              <input type="number" id="standeeTabletopQty" value="10" min="10" step="1">
+            </div>
+            <div class="form-group standee-double-face-option" id="standeeDoubleFaceGroup">
+              <label>Options</label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="standeeDoubleFace">
+                <span id="standeeDoubleFaceLabel">Double face (×1.95)</span>
+              </label>
+            </div>
+            <div class="form-group result-display">
+              <label>Total Price</label>
+              <div class="result-value" id="standeeResult">0 ₱</div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button id="addStandeeToQuotationBtn" class="btn btn-primary">
               <span class="icon">➕</span> Add to Quotation
             </button>
           </div>
@@ -767,6 +858,56 @@
             </div>
 
             <div class="settings-group">
+              <h3 class="settings-group-title">Standee Die Cut</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Standard/LED = base + (area × price/m² × face multiplier). Tabletop = area × price/m².
+              </p>
+              <div class="form-group">
+                <label for="priceStandeeStandardBase">Standard base price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="priceStandeeStandardBase" value="1000" min="0">
+                  <span class="unit">₱</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="priceStandeeStandardPerSqm">Standard area price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="priceStandeeStandardPerSqm" value="1831" min="0">
+                  <span class="unit">₱/m²</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="priceStandeeLedBase">LED base price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="priceStandeeLedBase" value="1500" min="0">
+                  <span class="unit">₱</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="priceStandeeLedPerSqm">LED area price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="priceStandeeLedPerSqm" value="5500" min="0">
+                  <span class="unit">₱/m²</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="priceStandeeTabletopPerSqm">Tabletop standee area price</label>
+                <div class="input-with-unit">
+                  <input type="number" id="priceStandeeTabletopPerSqm" value="3000" min="0">
+                  <span class="unit">₱/m²</span>
+                </div>
+                <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">Minimum order: 10 pieces</small>
+              </div>
+              <div class="form-group">
+                <label for="standeeDoubleFaceMultiplier">Double face multiplier</label>
+                <div class="input-with-unit">
+                  <input type="number" id="standeeDoubleFaceMultiplier" value="1.95" min="0" step="0.01">
+                  <span class="unit">×</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
               <h3 class="settings-group-title">Small Order Surcharge</h3>
               <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
                 Surcharges are automatically added to the first letter item price for small orders.
@@ -1113,10 +1254,10 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="data.js?v=1"></script>
-  <script src="calculator.js?v=1"></script>
-  <script src="settings.js?v=1"></script>
-  <script src="script.js?v=1"></script>
+  <script src="data.js?v=5"></script>
+  <script src="calculator.js?v=5"></script>
+  <script src="settings.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 
 </html>

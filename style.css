@@ -529,6 +529,92 @@ body {
   margin-bottom: 1rem;
 }
 
+/* ==================== Standee Die Cut ==================== */
+.standee-policy-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.standee-policy-note strong {
+  color: var(--warning);
+  font-size: 0.9375rem;
+}
+
+.standee-product-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.standee-product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.standee-product-card:hover {
+  border-color: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.standee-product-card.selected {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.standee-product-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 4px);
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.standee-product-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.standee-product-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.standee-product-spec {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.standee-options-grid {
+  margin-top: 1.5rem;
+  align-items: end;
+}
+
+.standee-double-face-option .checkbox-label {
+  min-height: 44px;
+}
+
 /* ==================== Form ==================== */
 .form-grid {
   display: grid;
@@ -1814,6 +1900,10 @@ body {
   }
 
   .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .standee-product-options {
     grid-template-columns: 1fr;
   }
 

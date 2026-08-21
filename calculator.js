@@ -148,6 +148,53 @@ function calculatePanelPrice(lengthCm, widthCm, prices, hasSticker = false) {
 }
 
 /**
+ * Calculate die-cut standee price.
+ * Formula: fixed base + (area × price/m² × face multiplier).
+ */
+function calculateStandeePrice(productType, widthCm, heightCm, isDoubleFace, prices) {
+    const product = STANDEE_PRODUCTS[productType];
+    const area = calculateRectangleArea(widthCm, heightCm);
+
+    if (!product || area <= 0) {
+        return {
+            area: 0,
+            baseUnitPrice: 0,
+            faceMultiplier: 1,
+            unitPrice: 0,
+            totalPrice: 0
+        };
+    }
+
+    const settingValue = (key) => {
+        const value = prices?.[key];
+        return typeof value === 'number' && Number.isFinite(value) ? value : DEFAULT_PRICES[key];
+    };
+    const fixedBase = product.basePriceKey ? settingValue(product.basePriceKey) : 0;
+    const pricePerSqm = settingValue(product.pricePerSqmKey);
+    const faceMultiplier = isDoubleFace && productType !== 'tabletop'
+        ? settingValue('standeeDoubleFaceMultiplier')
+        : 1;
+
+    const areaPrice = area * pricePerSqm;
+    const adjustedAreaPrice = areaPrice * faceMultiplier;
+    const baseUnitPrice = fixedBase + areaPrice;
+    const unitPrice = fixedBase + adjustedAreaPrice;
+    const totalPrice = unitPrice;
+
+    return {
+        area,
+        fixedBase,
+        pricePerSqm,
+        areaPrice,
+        adjustedAreaPrice,
+        baseUnitPrice,
+        faceMultiplier,
+        unitPrice,
+        totalPrice
+    };
+}
+
+/**
  * Calculate lightbox area based on style
  * @param {number} styleId - Lightbox style ID (1-9)
  * @param {string} size - Size ('S', 'M', 'L', or 'custom')

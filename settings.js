@@ -214,11 +214,24 @@ function initSettingsForm(prices) {
     document.getElementById('priceFlashingLedFull').value = prices.flashingLedFull;
     document.getElementById('priceFlashingLedBorder').value = prices.flashingLedBorder;
 
+    // Standee die cut settings
+    document.getElementById('priceStandeeStandardBase').value = prices.standeeStandardBase;
+    document.getElementById('priceStandeeStandardPerSqm').value = prices.standeeStandardPerSqm;
+    document.getElementById('priceStandeeLedBase').value = prices.standeeLedBase;
+    document.getElementById('priceStandeeLedPerSqm').value = prices.standeeLedPerSqm;
+    document.getElementById('priceStandeeTabletopPerSqm').value = prices.standeeTabletopPerSqm;
+    document.getElementById('standeeDoubleFaceMultiplier').value = prices.standeeDoubleFaceMultiplier;
+
     // Surcharge settings (with fallbacks to defaults if not present in saved settings)
     document.getElementById('surchargeThreshold1').value = prices.surchargeThreshold1 || DEFAULT_PRICES.surchargeThreshold1;
     document.getElementById('surchargeAmount1').value = prices.surchargeAmount1 || DEFAULT_PRICES.surchargeAmount1;
     document.getElementById('surchargeThreshold2').value = prices.surchargeThreshold2 || DEFAULT_PRICES.surchargeThreshold2;
     document.getElementById('surchargeAmount2').value = prices.surchargeAmount2 || DEFAULT_PRICES.surchargeAmount2;
+}
+
+function getNumericSettingValue(elementId, priceKey) {
+    const value = parseFloat(document.getElementById(elementId).value);
+    return Number.isFinite(value) ? value : DEFAULT_PRICES[priceKey];
 }
 
 /**
@@ -245,6 +258,14 @@ function getPricesFromForm() {
         flashingBoxBase: parseFloat(document.getElementById('priceFlashingBoxBase').value) || DEFAULT_PRICES.flashingBoxBase,
         flashingLedFull: parseFloat(document.getElementById('priceFlashingLedFull').value) || DEFAULT_PRICES.flashingLedFull,
         flashingLedBorder: parseFloat(document.getElementById('priceFlashingLedBorder').value) || DEFAULT_PRICES.flashingLedBorder,
+
+        // Standee die cut settings
+        standeeStandardBase: getNumericSettingValue('priceStandeeStandardBase', 'standeeStandardBase'),
+        standeeStandardPerSqm: getNumericSettingValue('priceStandeeStandardPerSqm', 'standeeStandardPerSqm'),
+        standeeLedBase: getNumericSettingValue('priceStandeeLedBase', 'standeeLedBase'),
+        standeeLedPerSqm: getNumericSettingValue('priceStandeeLedPerSqm', 'standeeLedPerSqm'),
+        standeeTabletopPerSqm: getNumericSettingValue('priceStandeeTabletopPerSqm', 'standeeTabletopPerSqm'),
+        standeeDoubleFaceMultiplier: getNumericSettingValue('standeeDoubleFaceMultiplier', 'standeeDoubleFaceMultiplier'),
 
         // Surcharge settings
         surchargeThreshold1: parseFloat(document.getElementById('surchargeThreshold1').value) || DEFAULT_PRICES.surchargeThreshold1,

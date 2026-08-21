@@ -17,6 +17,12 @@ const DEFAULT_PRICES = {
   flashingBoxBase: 2500,     // Flashing box base price
   flashingLedBorder: 12967,  // Acrylic letter (no raised) per sqm
   flashingLedFull: 15560,    // LED Point Letter per sqm
+  standeeStandardBase: 1000, // Standard die-cut standee fixed cost
+  standeeStandardPerSqm: 1831, // Standard die-cut standee price per sqm
+  standeeLedBase: 1500,      // LED die-cut standee fixed cost
+  standeeLedPerSqm: 5500,    // LED die-cut standee price per sqm
+  standeeTabletopPerSqm: 3000, // Tabletop standee price per sqm
+  standeeDoubleFaceMultiplier: 1.95, // Double-face option multiplier
   noLedMultiplier: 0.8,     // No LED option multiplier
   difficultMultiplier: 1.2, // Difficult lettering multiplier
   acrylicComplexMultiplier: 1.2, // Complex acrylic logo multiplier
@@ -35,6 +41,35 @@ const LETTER_TYPES = [
   { id: 'aluAcrylic', name: 'Aluminum + acrylic letters', priceKey: 'letterAluAcrylic' },
   { id: 'stainless', name: 'Stainless steel letters', priceKey: 'letterStainless' }
 ];
+
+const STANDEE_PRODUCTS = {
+  standard: {
+    name: 'Standee die cut standard',
+    basePriceKey: 'standeeStandardBase',
+    pricePerSqmKey: 'standeeStandardPerSqm'
+  },
+  led: {
+    name: 'Standee die cut with LED light',
+    basePriceKey: 'standeeLedBase',
+    pricePerSqmKey: 'standeeLedPerSqm'
+  },
+  tabletop: {
+    name: 'Tabletop standee',
+    pricePerSqmKey: 'standeeTabletopPerSqm'
+  }
+};
+
+const STANDEE_SIZES = {
+  '2x5': { width: 60, height: 150, label: '2×5ft', dimensions: '60×150cm' },
+  '3x6': { width: 90, height: 180, label: '3×6ft', dimensions: '90×180cm' },
+  '4x6': { width: 120, height: 180, label: '4×6ft', dimensions: '120×180cm' }
+};
+
+const TABLETOP_STANDEE_SIZES = {
+  '20x30': { width: 20, height: 30, label: '20×30cm', dimensions: '20×30cm' },
+  '15x30': { width: 15, height: 30, label: '15×30cm', dimensions: '15×30cm' },
+  '20x40': { width: 20, height: 40, label: '20×40cm', dimensions: '20×40cm' }
+};
 
 // Lightbox styles with preset sizes
 // Area formula: All 5 emitting faces = Front (W×H) + 2 Sides (2×D×H) + Top+Bottom (2×W×D)
@@ -133,5 +168,5 @@ const LIGHTBOX_STYLES = {
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { DEFAULT_PRICES, LETTER_TYPES, LIGHTBOX_STYLES };
+  module.exports = { DEFAULT_PRICES, LETTER_TYPES, LIGHTBOX_STYLES, STANDEE_PRODUCTS, STANDEE_SIZES, TABLETOP_STANDEE_SIZES };
 }
