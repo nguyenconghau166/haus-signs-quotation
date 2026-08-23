@@ -61,6 +61,7 @@ const STANDEE_PRODUCTS = {
 
 const STANDEE_SIZES = {
   '2x5': { width: 60, height: 150, label: '2×5ft', dimensions: '60×150cm' },
+  '3x4': { width: 90, height: 120, label: '3×4ft', dimensions: '90×120cm' },
   '3x6': { width: 90, height: 180, label: '3×6ft', dimensions: '90×180cm' },
   '4x6': { width: 120, height: 180, label: '4×6ft', dimensions: '120×180cm' }
 };
