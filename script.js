@@ -684,10 +684,7 @@ function updateSignageSummary() {
 
         // Add surcharge to the first item if applicable
         let displayPrice = item.price;
-        const optionText = [item.noLed ? 'No LED' : '', item.difficult ? 'Difficult lettering' : '']
-            .filter(Boolean)
-            .join(', ');
-        let label = `${displayName}: ${typeInfo?.name || ''} (${item.height}cm × ${item.charCount} letters${optionText ? `, ${optionText}` : ''})`;
+        let label = `${displayName}: ${typeInfo?.name || ''} (${item.height}cm)`;
 
         if (surcharge > 0 && !surchargeApplied) {
             displayPrice += surcharge;
@@ -819,7 +816,7 @@ function addSignageToQuotation() {
         }
 
         state.quotationItems.push({
-            description: `${displayName} - ${typeInfo?.name || ''} (${item.height}cm x ${item.charCount} letters${item.noLed ? ', No LED' : ''}${item.difficult ? ', Difficult lettering' : ''})`,
+            description: `${displayName} - ${typeInfo?.name || ''} (${item.height}cm)`,
             price: displayPrice,
             quantity: 1
         });
